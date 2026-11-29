@@ -18,3 +18,7 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# ── 运行产物 / 大数据（不入库）──────────────
+*.db                 # sensor.db / memory.db 运行生成,别入库
+dataset/             # 原始数据集(6.75MB),队友自己去 Zenodo 下

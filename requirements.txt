@@ -1,0 +1,6 @@
+# 栖卫·依赖(干净环境里 pip install -r requirements.txt)
+paho-mqtt>=1.6.1
+fastapi
+uvicorn[standard]
+langgraph
+openai
