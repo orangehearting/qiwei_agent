@@ -65,3 +65,49 @@
 | 部署 | Docker Compose | 一键起全套演示 |
 
 > **一句话**：一个大脑、两个战场、三种记忆（日 / 周 / 长周期）、一道红线（提醒非医嘱）。
+
+---
+
+## 目录结构
+
+```
+care/               大脑分层包（可插拔底座）
+  llm.py             全项目唯一 LLM 客户端（只读环境变量 DASHSCOPE_API_KEY）
+  db.py              唯一数据库连接（sensor.db / memory.db）
+  events.py          瞬时门磁事件 → 复合事件（进出/门久未关/夜间活动）
+  memory.py          长周期记忆（日画像 → 周画像）
+  health.py          规则初判 + LLM 融合判定
+  rag.py             照护知识检索（RAG）
+  weekly.py          本周健康周报
+receiver_api.py     MQTT 接收壳 → 入库（数据源可插拔，后端零改动）
+replay_dataset.py   真数据源：按真实时间戳重放权威门磁数据集
+device_bedroom.py   随机模拟数据源（备用 / 快速自测）
+care_knowledge.txt  照护通识 RAG 知识库
+dataset/event_data.zip  基础数据集（已随仓库分发，直接可用）
+```
+
+## 数据
+
+- **来源**：iHomeLab「Smart Home environment data across 4 European countries」（[Zenodo 14243471](https://zenodo.org/records/14243471)），**CC-BY-4.0** 开源授权，可分发（保留署名即可）。
+- **内容**：62 位 65+ 老人，359 天，门磁 + 红外事件，含真实时间戳 / 房间 / 户号。
+- **本库已打包** `dataset/event_data.zip`（6.75MB）直接可用，无需外部下载。
+- **重放**：`replay_dataset.py` 默认重放 id=55（门磁事件最足）的门磁进出，按真实时间戳喂进 MQTT，后端零改动。
+
+## 快速上手
+
+```powershell
+pip install -r requirements.txt        # 1. 装依赖
+copy .env.example .env                 # 2. 配 API key（填进 .env，别提交/别外传）
+# —— 起数据链路 ——
+python -m uvicorn receiver_api:app --port 8000   # 3. 接收壳（需先起 MQTT broker）
+python replay_dataset.py --speed 600             # 4. 真数据重放（Ctrl+C 可停）
+# —— 跑大脑 ——（包内模块统一用 -m 跑）
+python -m care.health                            # 规则初判 + LLM 融合
+python -m care.rag                               # 照护知识检索判定
+python -m care.weekly                            # 本周健康周报
+```
+
+## 红线
+
+**提醒，不是医嘱。** 一切输出是提醒与建议，不构成医疗诊断；必要时建议家属联系社区医生/校医。
+
