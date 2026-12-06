@@ -21,4 +21,8 @@ node_modules/
 
 # ── 运行产物（不入库）──────────────
 *.db                 # sensor.db / memory.db 运行生成,别入库
+*.db-wal             # WAL 日志
+*.db-shm             # WAL 共享内存索引
+*.db-journal         # rollback journal 残留
+*.db.bak-*           # 迁移前自动备份
 dataset/event_data/  # 解压产物(可重建),不入库; 原包 event_data.zip 保留入库
