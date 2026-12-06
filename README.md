@@ -72,12 +72,15 @@
 
 ```
 care/               大脑分层包（可插拔底座）
+  config.py          全局常量（库路径 / 住户 / 业务日期）
   llm.py             全项目唯一 LLM 客户端（只读环境变量 DASHSCOPE_API_KEY）
-  db.py              唯一数据库连接（sensor.db / memory.db）
+  db.py              唯一数据库连接 + schema 版本迁移
+  rules.py           纯规则（门开/门关 → 复合事件）
+  features.py        每日硬指标计算与落库
   events.py          瞬时门磁事件 → 复合事件（进出/门久未关/夜间活动）
-  memory.py          长周期记忆（日画像 → 周画像）
+  memory.py          长周期记忆（日画像 / 硬指标 / 周趋势 / 统一记忆块）
   health.py          规则初判 + LLM 融合判定
-  rag.py             照护知识检索（RAG）
+  rag.py             照护知识检索（按需懒加载）
   weekly.py          本周健康周报
 receiver_api.py     MQTT 接收壳 → 入库（数据源可插拔，后端零改动）
 replay_dataset.py   真数据源：按真实时间戳重放权威门磁数据集
@@ -102,10 +105,15 @@ copy .env.example .env                 # 2. 配 API key（填进 .env，别提�
 python -m uvicorn receiver_api:app --port 8000   # 3. 接收壳（需先起 MQTT broker）
 python replay_dataset.py --speed 600             # 4. 真数据重放（Ctrl+C 可停）
 # —— 跑大脑 ——（包内模块统一用 -m 跑）
-python -m care.health                            # 规则初判 + LLM 融合
-python -m care.rag                               # 照护知识检索判定
-python -m care.weekly                            # 本周健康周报
+python -m care.memory --rebuild-features 2023-06-01 2023-09-30  # 回填历史硬指标
+python -m care.memory --date 2023-09-06                         # 日画像 + 周趋势 + 统一记忆块
+python -m care.health --date 2023-09-06                         # 规则初判 + LLM 融合
+python -m care.rag --date 2023-09-06                            # 异常日才检索知识库
+python -m care.weekly --date 2023-09-06                         # 本周健康周报
 ```
+
+> 重放数据是 2023 年的，跑历史日期时用 `--date 2023-09-06`，或设置环境变量
+> `QIWEI_DATE=2023-09-06`；不指定则默认今天。
 
 ## 红线
 
