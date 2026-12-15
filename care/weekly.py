@@ -13,7 +13,7 @@ from langgraph.graph import StateGraph, END
 
 from care.config import RESIDENT, report_date, date_add
 from care.features import aggregate_features, ensure_features_range
-from care.llm import get_client
+from care.llm import get_client, model as llm_model
 from care.memory import build_memory_block, get_recent_daily, save_weekly
 
 client = get_client()
@@ -45,7 +45,7 @@ def node_gather(state: WeekState) -> WeekState:
 
 def node_report(state: WeekState) -> WeekState:
     resp = client.chat.completions.create(
-        model="qwen3.8-flash",
+        model=llm_model(),
         messages=[
             {"role": "system", "content":
                 "你生成一位独居老人的【本周健康周报】。素材是统一记忆块和本周硬指标。"

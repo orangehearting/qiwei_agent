@@ -10,13 +10,12 @@ from typing import TypedDict
 
 from langgraph.graph import StateGraph, END
 
-from care.config import RESIDENT, report_date, KB_FILE
+from care.config import RESIDENT, report_date, KB_FILE, EMBED_MODEL
 from care.health import rule_flags
-from care.llm import get_client
+from care.llm import get_client, model as llm_model
 from care.memory import build_memory_block
 
 client = get_client()
-EMBED_MODEL = "text-embedding-v3"
 
 _KB = None
 
@@ -98,7 +97,7 @@ def node_assess(state: RagState) -> RagState:
             f"照护知识库检索出的相关条目:\n{state['knowledge']}")
 
     resp = client.chat.completions.create(
-        model="qwen3.8-flash",
+        model=llm_model(),
         messages=[
             {"role": "system", "content":
                 "你是居家养老健康守护助手。根据硬指标、事件、住户记忆和【照护知识库条目】"

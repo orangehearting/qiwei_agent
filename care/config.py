@@ -17,6 +17,17 @@ KB_FILE   = str(ROOT / "care_knowledge.txt")
 
 RESIDENT = os.environ.get("QIWEI_RESIDENT", "住户55")
 
+# ---- LLM 客户端配置（可切厂商：换家只改这里，care/llm.py 零动）----
+LLM_BASE_URL = os.environ.get(
+    "LLM_BASE_URL",
+    "https://dashscope.aliyuncs.com/compatible-mode/v1",  # OpenAI 兼容端点
+)
+LLM_API_KEY_ENV = os.environ.get(
+    "LLM_API_KEY_ENV", "DASHSCOPE_API_KEY",   # key 从哪个环境变量读；换厂商可指向其它 key
+)
+DEFAULT_MODEL = os.environ.get("LLM_MODEL", "qwen3.8-flash")
+EMBED_MODEL = os.environ.get("LLM_EMBED_MODEL", "text-embedding-v3")
+
 
 def report_date() -> str:
     """业务日期：默认今天；重放历史数据时用 QIWEI_DATE=2023-09-06 指定。"""

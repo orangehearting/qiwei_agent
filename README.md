@@ -73,7 +73,7 @@
 ```
 care/               大脑分层包（可插拔底座）
   config.py          全局常量（库路径 / 住户 / 业务日期）
-  llm.py             全项目唯一 LLM 客户端（只读环境变量 DASHSCOPE_API_KEY）
+  llm.py             全项目唯一 LLM 客户端（读 care.config 的 LLM_* 配置，可切厂商）
   db.py              唯一数据库连接 + schema 版本迁移
   rules.py           纯规则（门开/门关 → 复合事件）
   features.py        每日硬指标计算与落库
@@ -82,9 +82,10 @@ care/               大脑分层包（可插拔底座）
   health.py          规则初判 + LLM 融合判定
   rag.py             照护知识检索（按需懒加载）
   weekly.py          本周健康周报
-receiver_api.py     MQTT 接收壳 → 入库（数据源可插拔，后端零改动）
-replay_dataset.py   真数据源：按真实时间戳重放权威门磁数据集
-device_bedroom.py   随机模拟数据源（备用 / 快速自测）
+src/                运行入口（薄壳，都调 care/ 包）
+  receiver_api.py     MQTT 接收壳 → 入库（数据源可插拔，后端零改动）
+  replay_dataset.py   真数据源：按真实时间戳重放权威门磁数据集
+  device_bedroom.py   随机模拟数据源（已退役 · 快速自测备用）
 care_knowledge.txt  照护通识 RAG 知识库
 dataset/event_data.zip  基础数据集（已随仓库分发，直接可用）
 ```
@@ -102,8 +103,8 @@ dataset/event_data.zip  基础数据集（已随仓库分发，直接可用）
 pip install -r requirements.txt        # 1. 装依赖
 copy .env.example .env                 # 2. 配 API key（填进 .env，别提交/别外传）
 # —— 起数据链路 ——
-python -m uvicorn receiver_api:app --port 8000   # 3. 接收壳（需先起 MQTT broker）
-python replay_dataset.py --speed 600             # 4. 真数据重放（Ctrl+C 可停）
+python -m uvicorn --app-dir src receive_api:app --port 8000   # 3. 接收壳（需先起 MQTT broker）
+python src/replay_dataset.py --speed 600                      # 4. 真数据重放（Ctrl+C 可停）
 # —— 跑大脑 ——（包内模块统一用 -m 跑）
 python -m care.memory --rebuild-features 2023-06-01 2023-09-30  # 回填历史硬指标
 python -m care.memory --date 2023-09-06                         # 日画像 + 周趋势 + 统一记忆块

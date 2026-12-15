@@ -6,7 +6,7 @@ from typing import TypedDict
 from langgraph.graph import StateGraph, END
 import care.db
 from care.config import RESIDENT, day_bounds
-from care.llm import get_client
+from care.llm import get_client, model as llm_model
 from care.rules import GAP_SEC, to_dt, build_composites   # 兼容旧的导入路径
 
 client = get_client()
@@ -54,7 +54,7 @@ def node_load(state: CompState) -> CompState:
 
 def node_summarize(state: CompState) -> CompState:
     resp = client.chat.completions.create(
-        model="qwen3.8-flash",
+        model=llm_model(),
         messages=[
             {"role": "system", "content":
                 "你是居家养老守护助手。以下是某住户今天门磁识别出的复合事件。"

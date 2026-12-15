@@ -13,7 +13,7 @@ from langgraph.graph import StateGraph, END
 from care.config import RESIDENT, report_date
 from care.events import load_door_events
 from care.features import ensure_daily_features
-from care.llm import get_client
+from care.llm import get_client, model as llm_model
 from care.memory import build_memory_block
 from care.rules import build_composites
 
@@ -73,7 +73,7 @@ def node_assess(state: HealthState) -> HealthState:
     feed = (f"硬指标: {f}\n\n复合事件明细:\n{state['comps']}\n\n"
             f"统一记忆块:\n{memory_block}")
     resp = client.chat.completions.create(
-        model="qwen3.8-flash",
+        model=llm_model(),
         messages=[
             {"role": "system", "content":
                 "你是居家养老健康守护助手。根据传感器硬指标、事件明细、住户档案/日画像/周趋势, "

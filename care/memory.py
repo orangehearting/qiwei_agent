@@ -28,7 +28,7 @@ from care.features import (
     abnormal_days,
     rebuild_features,
 )
-from care.llm import get_client
+from care.llm import get_client, model as llm_model
 
 client = get_client()
 
@@ -220,7 +220,7 @@ def node_daily(state: MemState) -> MemState:
     else:
         events = load_today_events(date, resident)
         resp = client.chat.completions.create(
-            model="qwen3.8-flash",
+            model=llm_model(),
             messages=[
                 {"role": "system", "content":
                     "你是居家养老守护助手。根据今天的事件,用一句话概括这位老人今天的活动与状态。"},
@@ -247,7 +247,7 @@ def node_weekly(state: MemState) -> MemState:
     else:
         feed = "\n".join(f"{d}: {s}" for d, s in recents)
         resp = client.chat.completions.create(
-            model="qwen3.8-flash",
+            model=llm_model(),
             messages=[
                 {"role": "system", "content":
                     "以下是这位老人最近几天的每日活动画像。请用一两句话总结这几天健康趋势变化"
