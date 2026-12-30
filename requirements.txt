@@ -4,3 +4,4 @@ fastapi
 uvicorn[standard]
 langgraph
 openai
+python-dotenv>=1.0.0

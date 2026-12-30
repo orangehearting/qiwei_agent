@@ -9,7 +9,10 @@ import os
 from datetime import date, timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")   # 项目根 .env 才生效：换厂商/key 只改该文件，代码零动
 
 SENSOR_DB = str(ROOT / "sensor.db")   # 原始流水账(可重建)
 MEM_DB    = str(ROOT / "memory.db")   # 长期记忆库(跨天留存,别乱清!)
